@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aman Jaiswal</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { font-family:'Georgia',serif; background:#0d0a1a; overflow-x:hidden; cursor:none; }
+  .cursor      { position:fixed; width:10px; height:10px; border-radius:50%; background:rgba(255,210,90,0.9); pointer-events:none; z-index:9999; transform:translate(-50%,-50%); mix-blend-mode:screen; }
+  .cursor-ring { position:fixed; width:34px; height:34px; border-radius:50%; border:1.5px solid rgba(255,210,90,0.45); pointer-events:none; z-index:9998; transform:translate(-50%,-50%); transition:left 0.12s ease-out,top 0.12s ease-out; }
+
+  nav { position:fixed; top:0; left:0; width:100%; z-index:100; display:flex; justify-content:center; gap:2.5rem; padding:1rem 0; backdrop-filter:blur(10px); background:rgba(10,7,22,0.55); border-bottom:1px solid rgba(255,210,90,0.07); }
+  nav a { color:rgba(253,233,184,0.65); font-size:0.72rem; letter-spacing:0.22em; text-transform:uppercase; text-decoration:none; transition:color 0.2s; }
+  nav a:hover { color:#fde9b8; }
+
+  /* ── HERO ── */
+  #hero { position:relative; width:100vw; height:100vh; overflow:hidden; }
+  .layer { position:absolute; top:0; left:0; width:100%; height:100%; will-change:transform; transition:transform 0.1s ease-out; }
+  #h-sky       { background-image:url('assets/1A.png'); background-size:cover; background-position:center top; z-index:1; }
+  #h-wall      { background-image:url('assets/1E.png'); background-size:105% auto; background-position:center 72%; background-repeat:no-repeat; z-index:2; }
+  #h-buildings { background-image:url('assets/1B.png'); background-size:116% auto; background-position:center 85%; background-repeat:no-repeat; z-index:3; }
+  #h-road      { background-image:url('assets/road.png'); background-size:100% 100%; background-repeat:no-repeat; position:absolute; bottom:0; top:auto; left:0; width:100%; height:26%; z-index:4; }
+  #h-fg { z-index:5; }
+  .fg-lamp          { position:absolute; bottom:8%; left:8%; width:100px; filter:drop-shadow(0 0 20px rgba(255,200,80,0.7)); }
+  .fg-flowers-left  { position:absolute; bottom:6%; left:2%;   width:160px; }
+  .fg-pot-left      { position:absolute; bottom:7%; left:20%;  width:85px; }
+  .fg-pot-right     { position:absolute; bottom:6%; right:20%; width:120px; }
+  .fg-flowers-right { position:absolute; bottom:5%; right:2%;  width:150px; }
+  .fg-character-hero { position:absolute; bottom:7%; left:50%; transform:translateX(-50%); width:195px; filter:drop-shadow(4px 8px 18px rgba(0,0,0,0.55)); z-index:6; }
+  .hero-text { position:absolute; top:10%; left:50%; transform:translateX(-50%); text-align:center; z-index:10; pointer-events:none; white-space:nowrap; }
+  .hero-text h1 { font-size:clamp(2.4rem,5vw,4.2rem); color:#fff8e7; text-shadow:0 2px 24px rgba(0,0,0,0.65),0 0 60px rgba(255,160,60,0.25); font-weight:normal; letter-spacing:0.06em; }
+  .hero-text p  { margin-top:0.5rem; font-size:clamp(0.8rem,1.6vw,1.1rem); color:#fde9b8; letter-spacing:0.2em; text-transform:uppercase; text-shadow:0 1px 10px rgba(0,0,0,0.7); opacity:0.88; }
+  .scroll-hint { position:absolute; bottom:2%; left:50%; transform:translateX(-50%); z-index:20; display:flex; flex-direction:column; align-items:center; gap:5px; opacity:0.65; animation:bob 2s ease-in-out infinite; }
+  .scroll-hint span { color:#fde9b8; font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; }
+  .scroll-hint svg { width:18px; }
+  @keyframes bob { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(7px)} }
+
+  /* ── ABOUT ── */
+  #about { position:relative; width:100vw; height:100vh; overflow:hidden; }
+  .a-layer { position:absolute; top:0; left:0; width:100%; height:100%; will-change:transform; transition:transform 0.1s ease-out; }
+  #a-bg      { background-image:url('assets/2A.png'); background-size:cover; background-position:center; z-index:1; }
+  #a-overlay { position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(8,5,22,0.28); z-index:2; pointer-events:none; }
+  #a-tables  { background-image:url('assets/2B.png'); background-size:100% auto; background-position:center bottom; background-repeat:no-repeat; z-index:3; }
+  #a-lamps   { z-index:4; }
+  .about-lamp { position:absolute; pointer-events:none; width:120px; filter:drop-shadow(0 0 22px rgba(255,190,60,0.85)); transform-origin:top center; }
+  .about-lamp-left  { top:-1%; left:6%;  animation:sway   4s ease-in-out infinite; }
+  .about-lamp-right { top:-1%; right:6%; animation:sway-r 4s ease-in-out 0.8s infinite; }
+  @keyframes sway   { 0%,100%{transform:rotate(-2deg)} 50%{transform:rotate(2deg)} }
+  @keyframes sway-r { 0%,100%{transform:scaleX(-1) rotate(-2deg)} 50%{transform:scaleX(-1) rotate(2deg)} }
+
+  /* Floating text — no box */
+  .about-text { position:absolute; z-index:6; top:8vh; left:50%; transform:translateX(-50%); text-align:center; width:min(560px,88vw); pointer-events:none; }
+  .about-tag  { font-size:0.68rem; letter-spacing:0.32em; text-transform:uppercase; color:#c9a96e; margin-bottom:0.6rem; opacity:0.85; }
+  .about-text h2 { font-size:clamp(1.6rem,3vw,2.5rem); color:#fff8e7; font-weight:normal; text-shadow:0 2px 20px rgba(0,0,0,0.9),0 0 40px rgba(0,0,0,0.6); letter-spacing:0.04em; margin-bottom:0.65rem; }
+  .about-divider { width:40px; height:1px; background:#c9a96e; margin:0 auto 0.85rem; opacity:0.55; }
+  .about-bio { font-size:0.87rem; color:#e8d9b8; line-height:1.85; text-shadow:0 1px 14px rgba(0,0,0,0.95),0 0 30px rgba(0,0,0,0.7); opacity:0.92; }
+
+  /* XP auto-scroll strip */
+  .xp-strip-wrap {
+    position:absolute; z-index:6;
+    bottom:26%; left:0; width:100%;
+    overflow:hidden;
+    /* fade edges */
+    mask-image:linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+    -webkit-mask-image:linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+  }
+  #xp-track {
+    display:flex; gap:1.2rem;
+    width:max-content;
+    animation: slide-left 18s linear infinite;
+  }
+  #xp-track:hover { animation-play-state:paused; }
+  @keyframes slide-left {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .xp-card {
+    flex:0 0 280px;
+    background:rgba(8,5,20,0.70);
+    border:1px solid rgba(201,169,110,0.22);
+    border-radius:8px; padding:1rem 1.2rem;
+    backdrop-filter:blur(10px);
+    transition:background 0.2s,border 0.2s,transform 0.18s;
+  }
+  .xp-card:hover { background:rgba(14,9,32,0.85); border-color:rgba(201,169,110,0.45); transform:translateY(-3px); }
+  .xp-co   { font-size:0.68rem; color:#c9a96e; letter-spacing:0.08em; margin-bottom:0.3rem; text-transform:uppercase; }
+  .xp-role { font-size:0.88rem; color:#fff8e7; font-weight:normal; margin-bottom:0.25rem; }
+  .xp-date { font-size:0.68rem; color:rgba(232,217,184,0.5); }
+
+  /* ── PROJECTS ── */
+  #projects { position:relative; width:100vw; height:100vh; overflow:hidden; }
+  .p-layer { position:absolute; top:0; left:0; width:100%; height:100%; will-change:transform; transition:transform 0.1s ease-out; }
+  #p-bg      { background-image:url('assets/3C.png'); background-size:cover; background-position:center 20%; z-index:1; }
+  #p-overlay { position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(5,3,18,0.35); z-index:2; pointer-events:none; }
+  #p-houses  { background-image:url('assets/3B.png'); background-size:116% auto; background-position:center 88%; background-repeat:no-repeat; z-index:3; }
+
+  /* Road — static */
+  #p-road { background-image:url('assets/road.png'); background-size:100% 100%; background-repeat:no-repeat; position:absolute; bottom:0; left:0; width:100%; height:22%; z-index:4; pointer-events:none; }
+
+  /* Cards layer — BEHIND character (z-index 5), character is z-index 6 */
+  #p-cards { z-index:5; overflow:hidden; }
+  .cards-strip-wrap {
+    position:absolute; bottom:26%; left:0; width:100%;
+    overflow:hidden;
+    mask-image:linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+    -webkit-mask-image:linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+  }
+  #proj-track {
+    display:flex; gap:1rem;
+    width:max-content;
+    animation: slide-left 30s linear infinite;
+  }
+  #proj-track:hover { animation-play-state:paused; }
+
+  /* Foreground props layer — ABOVE cards */
+  #p-fg { position:absolute; top:0; left:0; width:100%; height:100%; z-index:6; pointer-events:none; }
+  .p-lamp-left   { position:absolute; bottom:14%; left:6%;   width:85px; filter:drop-shadow(0 0 18px rgba(255,200,80,0.75)); }
+  .p-lamp-right  { position:absolute; bottom:14%; right:6%;  width:85px; filter:drop-shadow(0 0 18px rgba(255,200,80,0.75)); }
+  .p-flowers-left  { position:absolute; bottom:8%; left:1%;   width:150px; }
+  .p-pot-left      { position:absolute; bottom:9%; left:18%;  width:80px; }
+  .p-pot-right     { position:absolute; bottom:9%; right:18%; width:80px; }
+  .p-flowers-right { position:absolute; bottom:7%; right:1%;  width:150px; }
+  /* Character on TOP of everything including cards */
+  .p-character { position:absolute; bottom:9%; left:50%; transform:translateX(-50%); width:180px; filter:drop-shadow(4px 8px 18px rgba(0,0,0,0.7)); }
+
+  /* Lanterns — topmost */
+  #p-lanterns { background-image:url('assets/lanterns.png'); background-size:100% auto; background-position:center top; background-repeat:no-repeat; z-index:7; pointer-events:none; }
+
+  /* Section title floats above everything */
+  .proj-header { position:absolute; top:7vh; left:50%; transform:translateX(-50%); z-index:8; text-align:center; white-space:nowrap; pointer-events:none; }
+  .proj-tag    { font-size:0.68rem; letter-spacing:0.32em; text-transform:uppercase; color:#f4a94e; opacity:0.82; margin-bottom:0.45rem; }
+  .proj-header h2 { font-size:clamp(1.6rem,3vw,2.4rem); color:#fff8e7; font-weight:normal; text-shadow:0 2px 20px rgba(0,0,0,0.9); letter-spacing:0.04em; }
+  .proj-divider { width:40px; height:1px; background:#f4a94e; margin:0.6rem auto 0; opacity:0.55; }
+
+  .proj-card {
+    flex:0 0 200px;
+    background:rgba(10,6,25,0.75);
+    border:1px solid rgba(244,169,78,0.2);
+    border-radius:10px; padding:0.95rem 0.9rem;
+    text-decoration:none; color:inherit;
+    backdrop-filter:blur(10px);
+    transition:background 0.22s,border 0.22s,transform 0.18s;
+    display:flex; flex-direction:column; gap:0.3rem;
+  }
+  .proj-card:hover { background:rgba(20,12,40,0.88); border-color:rgba(244,169,78,0.5); transform:translateY(-4px); }
+  .card-top   { display:flex; justify-content:space-between; align-items:center; margin-bottom:0.1rem; }
+  .card-icon  { font-size:1.2rem; }
+  .card-arrow { font-size:0.78rem; color:rgba(244,169,78,0.35); transition:color 0.2s; }
+  .proj-card:hover .card-arrow { color:rgba(244,169,78,0.9); }
+  .card-name  { font-size:0.88rem; color:#fff8e7; letter-spacing:0.03em; }
+  .card-full  { font-size:0.6rem; color:#f4a94e; letter-spacing:0.06em; text-transform:uppercase; opacity:0.7; }
+  .card-tags  { display:flex; flex-wrap:wrap; gap:0.22rem; margin-top:0.35rem; }
+  .tag { font-size:0.58rem; padding:0.1rem 0.38rem; background:rgba(244,169,78,0.1); border:1px solid rgba(244,169,78,0.18); border-radius:10px; color:#f4c47e; }
+
+  /* ── CONTACT ── */
+  #contact { position:relative; width:100vw; min-height:100vh; overflow:hidden; display:flex; align-items:center; justify-content:flex-end; background:#1c1008; }
+  .c-layer { position:absolute; top:0; left:0; width:100%; height:100%; will-change:transform; transition:transform 0.1s ease-out; }
+  #c-bg    { background-image:url('assets/4A.png'); background-size:130% auto; background-position:center 60%; z-index:1; }
+  #c-floor { position:absolute; bottom:0; left:0; width:100%; height:22%; background:linear-gradient(to top,#2a1506 0%,#3d1e08 60%,transparent 100%); z-index:2; pointer-events:none; }
+  #c-overlay { position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(5,4,16,0.2); z-index:3; pointer-events:none; }
+  #c-wall  { background-image:url('assets/4B.png'); background-size:55% auto; background-position:left center; background-repeat:no-repeat; z-index:4; }
+  #c-mid   { background-image:url('assets/4C.png'); background-size:52% auto; background-position:right bottom; background-repeat:no-repeat; z-index:5; }
+  #c-fg    { background-image:url('assets/4D.png'); background-size:62% auto; background-position:left 105%; background-repeat:no-repeat; z-index:6; }
+  .contact-content { position:relative; z-index:8; display:flex; flex-direction:column; align-items:flex-start; text-align:left; padding:60px 5% 60px 0; width:42%; min-width:300px; margin-right:4%; }
+  .contact-tag  { font-size:0.68rem; letter-spacing:0.3em; text-transform:uppercase; color:#ffb347; margin-bottom:0.9rem; opacity:1; text-shadow:0 1px 8px rgba(0,0,0,0.9), 0 0 20px rgba(0,0,0,0.8); }
+.contact-content h2 { font-size:clamp(1.8rem,3.5vw,2.8rem); color:#ffffff; font-weight:normal; text-shadow:0 2px 6px rgba(0,0,0,1), 0 0 30px rgba(0,0,0,0.9), 2px 2px 0px rgba(0,0,0,0.8); margin-bottom:0.4rem; letter-spacing:0.04em; }
+.contact-sub  { font-size:0.88rem; color:#ffffff; opacity:1; margin-bottom:0.85rem; text-shadow:0 1px 8px rgba(0,0,0,0.95), 0 0 20px rgba(0,0,0,0.8); }
+.contact-links { display:flex; gap:1rem; margin-bottom:1.6rem; flex-wrap:wrap; }
+.contact-link { font-size:0.75rem; color:#ffcc88; text-decoration:none; letter-spacing:0.1em; border-bottom:1px solid rgba(255,200,100,0.6); padding-bottom:1px; transition:color 0.2s,border-color 0.2s; text-shadow:0 1px 6px rgba(0,0,0,0.9); }
+.contact-link:hover { color:#ffffff; border-color:rgba(255,255,255,0.8); }
+  .contact-divider { width:45px; height:1px; background:#c9845a; margin-bottom:1.6rem; opacity:0.55; }
+  .contact-form { width:100%; display:flex; flex-direction:column; gap:0.75rem; }
+  .contact-form input,.contact-form textarea { width:100%; padding:0.72rem 1rem; background:rgba(255,235,200,0.07); border:1px solid rgba(201,132,90,0.26); border-radius:5px; color:#fff8e7; font-family:'Georgia',serif; font-size:0.86rem; outline:none; transition:border 0.2s,background 0.2s; backdrop-filter:blur(6px); }
+  .contact-form input::placeholder,.contact-form textarea::placeholder { color:rgba(240,217,181,0.36); }
+  .contact-form input:focus,.contact-form textarea:focus { border-color:rgba(201,132,90,0.62); background:rgba(255,235,200,0.11); }
+  .contact-form textarea { min-height:95px; resize:vertical; }
+  .contact-btn { margin-top:0.25rem; padding:0.72rem 1.8rem; align-self:flex-start; background:transparent; border:1.5px solid rgba(201,132,90,0.58); color:#f0d9b5; font-family:'Georgia',serif; font-size:0.8rem; letter-spacing:0.18em; text-transform:uppercase; border-radius:4px; cursor:pointer; transition:background 0.25s,color 0.25s; }
+  .contact-btn:hover { background:rgba(201,132,90,0.16); border-color:#c9845a; color:#fff8e7; }
+
+  .fade-in { opacity:0; transform:translateY(16px); transition:opacity 0.8s ease,transform 0.8s ease; }
+  .fade-in.visible { opacity:1; transform:translateY(0); }
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<nav>
+  <a href="#hero">Home</a>
+  <a href="#about">About</a>
+  <a href="#projects">Projects</a>
+  <a href="#contact">Contact</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="layer" id="h-sky"></div>
+  <div class="layer" id="h-wall"></div>
+  <div class="layer" id="h-buildings"></div>
+  <div class="layer" id="h-road"></div>
+  <div class="layer" id="h-fg">
+    <img class="fg-lamp"           src="assets/lamp.png" alt="" draggable="false">
+    <img class="fg-flowers-left"   src="assets/flowers_1.png" alt="" draggable="false">
+    <img class="fg-pot-left"       src="assets/flower_pot_2.png" alt="" draggable="false">
+    <img class="fg-pot-right"      src="assets/flowers_2.png" alt="" draggable="false">
+    <img class="fg-flowers-right"  src="assets/flowers_1.png" alt="" draggable="false">
+    <img class="fg-character-hero" src="assets/character.png" alt="AJ" draggable="false">
+  </div>
+  <div class="hero-text"><h1>Aman Jaiswal</h1><p>Software Engineer &amp; AI Builder</p></div>
+  <div class="scroll-hint"><span>Scroll</span><svg viewBox="0 0 24 24" fill="none" stroke="#fde9b8" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="a-layer" id="a-bg"></div>
+  <div id="a-overlay"></div>
+  <div class="a-layer" id="a-tables"></div>
+  <div class="a-layer" id="a-lamps">
+    <img class="about-lamp about-lamp-left"  src="assets/library_lamp.png" alt="" draggable="false">
+    <img class="about-lamp about-lamp-right" src="assets/library_lamp.png" alt="" draggable="false">
+  </div>
+  <div class="about-text">
+    <p class="about-tag fade-in">About Me</p>
+    <h2 class="fade-in">Builder by nature,<br>engineer by craft</h2>
+    <div class="about-divider fade-in"></div>
+    <p class="about-bio fade-in">I build things at the intersection of software and intelligence — from AI systems on edge hardware to REST APIs and network tools. Comfortable going from requirements through to deployment, and equally at home talking to stakeholders or debugging inference pipelines.</p>
+  </div>
+  <div class="xp-strip-wrap">
+    <div id="xp-track"><div class="xp-card">
+      <p class="xp-co">DIGILOGIX Automation</p>
+      <p class="xp-role">Machine Learning Apprentice</p>
+      <p class="xp-date">Apr 2024 – Jan 2025</p>
+    </div><div class="xp-card">
+      <p class="xp-co">byteXL</p>
+      <p class="xp-role">Software Testing & QA Apprentice</p>
+      <p class="xp-date">Aug 2023 – Mar 2024</p>
+    </div><div class="xp-card">
+      <p class="xp-co">STANIF</p>
+      <p class="xp-role">Business Analyst</p>
+      <p class="xp-date">Apr 2022 – Jul 2023</p>
+    </div><div class="xp-card">
+      <p class="xp-co">DIGILOGIX Automation</p>
+      <p class="xp-role">Machine Learning Apprentice</p>
+      <p class="xp-date">Apr 2024 – Jan 2025</p>
+    </div><div class="xp-card">
+      <p class="xp-co">byteXL</p>
+      <p class="xp-role">Software Testing & QA Apprentice</p>
+      <p class="xp-date">Aug 2023 – Mar 2024</p>
+    </div><div class="xp-card">
+      <p class="xp-co">STANIF</p>
+      <p class="xp-role">Business Analyst</p>
+      <p class="xp-date">Apr 2022 – Jul 2023</p>
+    </div></div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="p-layer" id="p-bg"></div>
+  <div id="p-overlay"></div>
+  <div class="p-layer" id="p-houses"></div>
+  <div id="p-road"></div>
+  <!-- Cards BEHIND character -->
+  <div class="p-layer" id="p-cards">
+    <div class="cards-strip-wrap">
+      <div id="proj-track"><a class="proj-card" href="https://github.com/amanjaiswal1818/GAIA-Ground-Assessment-and-Identification-Assistant-" target="_blank" rel="noopener">
+      <div class="card-top"><span class="card-icon">🛰️</span><span class="card-arrow">↗</span></div>
+      <h3 class="card-name">G.A.I.A</h3>
+      <p class="card-full">Ground Assessment & Identification Assistant</p>
+      <div class="card-tags"><span class="tag">Python</span><span class="tag">YOLOv10</span><span class="tag">OpenCV</span><span class="tag">Edge AI</span><span class="tag">GPS</span></div>
+    </a><a class="proj-card" href="https://github.com/amanjaiswal1818/NOVA" target="_blank" rel="noopener">
+      <div class="card-top"><span class="card-icon">🤖</span><span class="card-arrow">↗</span></div>
+      <h3 class="card-name">N.O.V.A</h3>
+      <p class="card-full">Neural Optimized Virtual Assistant</p>
+      <div class="card-tags"><span class="tag">Python</span><span class="tag">LLMs</span><span class="tag">GenAI</span><span class="tag">Speech Recognition</span></div>
+    </a><a class="proj-card" href="https://github.com/amanjaiswal1818/Netpulse" target="_blank" rel="noopener">
+      <div class="card-top"><span class="card-icon">📡</span><span class="card-arrow">↗</span></div>
+      <h3 class="card-name">NetPulse</h3>
+      <p class="card-full">Network Monitoring & Diagnostics</p>
+      <div class="card-tags"><span class="tag">Python</span><span class="tag">Flask</span><span class="tag">JavaScript</span><span class="tag">Nmap</span><span class="tag">Scapy</span></div>
+    </a><a class="proj-card" href="https://github.com/amanjaiswal1818/EduLink-API" target="_blank" rel="noopener">
+      <div class="card-top"><span class="card-icon">📚</span><span class="card-arrow">↗</span></div>
+      <h3 class="card-name">EduLink API</h3>
+      <p class="card-full">Academic Management REST API</p>
+      <div class="card-tags"><span class="tag">ASP.NET Core</span><span class="tag">Entity Framework</span><span class="tag">SQL Server</span><span class="tag">JWT</span></div>
+    </a><a class="proj-card" href="https://github.com/amanjaiswal1818/Geolocalization-app" target="_blank" rel="noopener">
+      <div class="card-top"><span class="card-icon">🗺️</span><span class="card-arrow">↗</span></div>
+      <h3 class="card-name">Geolocalization</h3>
+      <p class="card-full">Image-Based GPS Estimation</p>
+      <div class="card-tags"><span class="tag">Python</span><span class="tag">OpenCV</span><span class="tag">SIFT</span><span class="tag">AKAZE</span></div>
+    </a><a class="proj-card" href="https://github.com/amanjaiswal1818/AI-Virtual-Keyboard" target="_blank" rel="noopener">
+      <div class="card-top"><span class="card-icon">⌨️</span><span class="card-arrow">↗</span></div>
+      <h3 class="card-name">AI Virtual Keyboard</h3>
+      <p class="card-full">Gesture-Controlled Input</p>
+      <div class="card-tags"><span class="tag">Python</span><span class="tag">OpenCV</span><span class="tag">MediaPipe</span></div>
+    </a><a class="proj-card" href="https://github.com/amanjaiswal1818/To-Do-List-App" target="_blank" rel="noopener">
+      <div class="card-top"><span class="card-icon">✅</span><span class="card-arrow">↗</span></div>
+      <h3 class="card-name">To-Do List App</h3>
+      <p class="card-full">Task Management App</p>
+      <div class="card-tags"><span class="tag">JavaScript</span><span class="tag">HTML</span><span class="tag">CSS</span></div>
+    </a><a class="proj-card" href="https://github.com/amanjaiswal1818/Ecommerce-Website" target="_blank" rel="noopener">
+      <div class="card-top"><span class="card-icon">🛒</span><span class="card-arrow">↗</span></div>
+      <h3 class="card-name">E-Commerce Site</h3>
+      <p class="card-full">Full-Stack Shop</p>
+      <div class="card-tags"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span></div>
+    </a><a class="proj-card" href="https://github.com/amanjaiswal1818/Slider-Website" target="_blank" rel="noopener">
+      <div class="card-top"><span class="card-icon">🎠</span><span class="card-arrow">↗</span></div>
+      <h3 class="card-name">Slider Website</h3>
+      <p class="card-full">Interactive UI Component</p>
+      <div class="card-tags"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span></div>
+    </a><a class="proj-card" href="https://github.com/amanjaiswal1818/GAIA-Ground-Assessment-and-Identification-Assistant-" target="_blank" rel="noopener">
+      <div class="card-top"><span class="card-icon">🛰️</span><span class="card-arrow">↗</span></div>
+      <h3 class="card-name">G.A.I.A</h3>
+      <p class="card-full">Ground Assessment & Identification Assistant</p>
+      <div class="card-tags"><span class="tag">Python</span><span class="tag">YOLOv10</span><span class="tag">OpenCV</span><span class="tag">Edge AI</span><span class="tag">GPS</span></div>
+    </a><a class="proj-card" href="https://github.com/amanjaiswal1818/NOVA" target="_blank" rel="noopener">
+      <div class="card-top"><span class="card-icon">🤖</span><span class="card-arrow">↗</span></div>
+      <h3 class="card-name">N.O.V.A</h3>
+      <p class="card-full">Neural Optimized Virtual Assistant</p>
+      <div class="card-tags"><span class="tag">Python</span><span class="tag">LLMs</span><span class="tag">GenAI</span><span class="tag">Speech Recognition</span></div>
+    </a><a class="proj-card" href="https://github.com/amanjaiswal1818/Netpulse" target="_blank" rel="noopener">
+      <div class="card-top"><span class="card-icon">📡</span><span class="card-arrow">↗</span></div>
+      <h3 class="card-name">NetPulse</h3>
+      <p class="card-full">Network Monitoring & Diagnostics</p>
+      <div class="card-tags"><span class="tag">Python</span><span class="tag">Flask</span><span class="tag">JavaScript</span><span class="tag">Nmap</span><span class="tag">Scapy</span></div>
+    </a><a class="proj-card" href="https://github.com/amanjaiswal1818/EduLink-API" target="_blank" rel="noopener">
+      <div class="card-top"><span class="card-icon">📚</span><span class="card-arrow">↗</span></div>
+      <h3 class="card-name">EduLink API</h3>
+      <p class="card-full">Academic Management REST API</p>
+      <div class="card-tags"><span class="tag">ASP.NET Core</span><span class="tag">Entity Framework</span><span class="tag">SQL Server</span><span class="tag">JWT</span></div>
+    </a><a class="proj-card" href="https://github.com/amanjaiswal1818/Geolocalization-app" target="_blank" rel="noopener">
+      <div class="card-top"><span class="card-icon">🗺️</span><span class="card-arrow">↗</span></div>
+      <h3 class="card-name">Geolocalization</h3>
+      <p class="card-full">Image-Based GPS Estimation</p>
+      <div class="card-tags"><span class="tag">Python</span><span class="tag">OpenCV</span><span class="tag">SIFT</span><span class="tag">AKAZE</span></div>
+    </a><a class="proj-card" href="https://github.com/amanjaiswal1818/AI-Virtual-Keyboard" target="_blank" rel="noopener">
+      <div class="card-top"><span class="card-icon">⌨️</span><span class="card-arrow">↗</span></div>
+      <h3 class="card-name">AI Virtual Keyboard</h3>
+      <p class="card-full">Gesture-Controlled Input</p>
+      <div class="card-tags"><span class="tag">Python</span><span class="tag">OpenCV</span><span class="tag">MediaPipe</span></div>
+    </a><a class="proj-card" href="https://github.com/amanjaiswal1818/To-Do-List-App" target="_blank" rel="noopener">
+      <div class="card-top"><span class="card-icon">✅</span><span class="card-arrow">↗</span></div>
+      <h3 class="card-name">To-Do List App</h3>
+      <p class="card-full">Task Management App</p>
+      <div class="card-tags"><span class="tag">JavaScript</span><span class="tag">HTML</span><span class="tag">CSS</span></div>
+    </a><a class="proj-card" href="https://github.com/amanjaiswal1818/Ecommerce-Website" target="_blank" rel="noopener">
+      <div class="card-top"><span class="card-icon">🛒</span><span class="card-arrow">↗</span></div>
+      <h3 class="card-name">E-Commerce Site</h3>
+      <p class="card-full">Full-Stack Shop</p>
+      <div class="card-tags"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span></div>
+    </a><a class="proj-card" href="https://github.com/amanjaiswal1818/Slider-Website" target="_blank" rel="noopener">
+      <div class="card-top"><span class="card-icon">🎠</span><span class="card-arrow">↗</span></div>
+      <h3 class="card-name">Slider Website</h3>
+      <p class="card-full">Interactive UI Component</p>
+      <div class="card-tags"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span></div>
+    </a></div>
+    </div>
+  </div>
+  <!-- Foreground props + character ON TOP of cards -->
+  <div id="p-fg">
+    <img class="p-lamp-left"     src="assets/lamp.png" alt="" draggable="false">
+    <img class="p-lamp-right"    src="assets/lamp.png" alt="" draggable="false">
+    <img class="p-flowers-left"  src="assets/flowers_1.png" alt="" draggable="false">
+    <img class="p-pot-left"      src="assets/flower_pot_2.png" alt="" draggable="false">
+    <img class="p-pot-right"     src="assets/flowers_2.png" alt="" draggable="false">
+    <img class="p-flowers-right" src="assets/flowers_1.png" alt="" draggable="false">
+    <img class="p-character"     src="assets/character.png" alt="AJ" draggable="false">
+  </div>
+  <div class="p-layer" id="p-lanterns"></div>
+  <div class="proj-header">
+    <p class="proj-tag fade-in">Projects &amp; Experience</p>
+    <h2 class="fade-in">Wares from the workshop</h2>
+    <div class="proj-divider"></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="c-layer" id="c-bg"></div>
+  <div id="c-floor"></div>
+  <div id="c-overlay"></div>
+  <div class="c-layer" id="c-wall"></div>
+  <div class="c-layer" id="c-mid"></div>
+  <div class="c-layer" id="c-fg"></div>
+  <div class="contact-content">
+    <p class="contact-tag fade-in">Contact</p>
+    <h2 class="fade-in">Pull up a chair</h2>
+    <p class="contact-sub fade-in">Let's talk over coffee</p>
+    <div class="contact-links fade-in">
+      <a class="contact-link" href="mailto:amanj001818@gmail.com">amanj001818@gmail.com</a>
+      <a class="contact-link" href="https://linkedin.com/in/amanjaiswal1818" target="_blank">LinkedIn</a>
+      <a class="contact-link" href="https://github.com/amanjaiswal1818" target="_blank">GitHub</a>
+    </div>
+    <div class="contact-divider fade-in"></div>
+    <form class="contact-form fade-in" id="contact-form">
+      <input type="text"  name="name"    placeholder="Your name"      required />
+      <input type="email" name="email"   placeholder="Your email"     required />
+      <textarea           name="message" placeholder="Your message..." required></textarea>
+      <button class="contact-btn" id="send-btn" type="submit">Send a note</button>
+    </form>
+  </div>
+</section>
+
+<script>
+  function makeLayers(arr) {
+    return arr.map(function(c){
+      var el = document.getElementById(c.id);
+      return el ? { el: el, depth: c.depth } : null;
+    }).filter(Boolean);
+  }
+  var heroLayers    = makeLayers([{id:'h-sky',depth:0.008},{id:'h-wall',depth:0.018},{id:'h-buildings',depth:0.03},{id:'h-road',depth:0.04},{id:'h-fg',depth:0.06}]);
+  var aboutLayers   = makeLayers([{id:'a-bg',depth:0.008},{id:'a-tables',depth:0.025},{id:'a-lamps',depth:0.05}]);
+  var projLayers    = makeLayers([{id:'p-bg',depth:0.005},{id:'p-houses',depth:0.015},{id:'p-cards',depth:0.025},{id:'p-lanterns',depth:0.065}]);
+  var contactLayers = makeLayers([{id:'c-bg',depth:0.005},{id:'c-wall',depth:0.015},{id:'c-mid',depth:0.03},{id:'c-fg',depth:0.05}]);
+
+  document.addEventListener('mousemove', function(e) {
+    var mx = e.clientX, my = e.clientY;
+    document.getElementById('cursor').style.left = mx+'px';
+    document.getElementById('cursor').style.top  = my+'px';
+    document.getElementById('cursor-ring').style.left = mx+'px';
+    document.getElementById('cursor-ring').style.top  = my+'px';
+    function applyParallax(sectionId, layers) {
+      var sec = document.getElementById(sectionId);
+      if (!sec) return;
+      var r = sec.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < window.innerHeight) {
+        var cx = r.left + r.width/2, cy = r.top + r.height/2;
+        layers.forEach(function(item){
+          item.el.style.transform = 'translate('+((mx-cx)*item.depth)+'px,'+((my-cy)*item.depth)+'px)';
+        });
+      }
+    }
+    applyParallax('hero',    heroLayers);
+    applyParallax('about',   aboutLayers);
+    applyParallax('projects',projLayers);
+    applyParallax('contact', contactLayers);
+  });
+
+  // Pause auto-scroll on hover
+  function setupHoverPause(trackId) {
+    var track = document.getElementById(trackId);
+    if (!track) return;
+    track.addEventListener('mouseenter', function(){ track.style.animationPlayState = 'paused'; });
+    track.addEventListener('mouseleave', function(){ track.style.animationPlayState = 'running'; });
+  }
+  setupHoverPause('xp-track');
+  setupHoverPause('proj-track');
+
+  document.getElementById('contact-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var btn = document.getElementById('send-btn');
+    btn.textContent = 'Sent!';
+    btn.style.borderColor = '#6db87a';
+    btn.style.color = '#6db87a';
+    setTimeout(function(){ btn.textContent = 'Send a note'; btn.style.borderColor=''; btn.style.color=''; }, 3000);
+  });
+
+  var observer = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-in').forEach(function(el){ observer.observe(el); });
+</script>
+</body>
+</html>
